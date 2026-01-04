@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="uk">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Аналізатор тексту Bob</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 800px;
+            width: 100%;
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 1.1em;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 200px;
+            padding: 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            font-family: inherit;
+            resize: vertical;
+            transition: border-color 0.3s;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 40px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 18px;
+            font-weight: bold;
+            margin-top: 20px;
+            width: 100%;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .results {
+            margin-top: 40px;
+            padding-top: 30px;
+            border-top: 2px solid #f0f0f0;
+        }
+
+        .results h2 {
+            color: #333;
+            margin-bottom: 25px;
+            font-size: 1.8em;
+            text-align: center;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-label {
+            font-size: 1.1em;
+            color: #555;
+            font-weight: 600;
+        }
+
+        .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .emoji {
+            font-size: 1.5em;
+            margin-right: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.5em;
+            }
+
+            .content {
+                padding: 20px;
+            }
+
+            .stat-card {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .stat-value {
+                margin-top: 10px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 Аналізатор тексту</h1>
+            <p>Вставте текст і миттєво отримайте детальну статистику</p>
+        </div>
+
+        <div class="content">
+            <form method="POST">
+                {% csrf_token %}
+                <textarea name="text"
+                    placeholder="Введіть або вставте ваш текст тут... Спробуйте есе, пост для соцмереж або будь-який інший текст!">{{ text }}</textarea>
+                <button type="submit">🔍 Аналізувати текст</button>
+            </form>
+
+            {% if stats %}
+            <div class="results">
+                <h2>✅ Результати аналізу</h2>
+
+                <div class="stat-card">
+                    <div>
+                        <span class="emoji">📏</span>
+                        <span class="stat-label">Довжина тексту</span>
+                    </div>
+                    <div class="stat-value">{{ stats.total_words }}</div>
+                </div>
+
+                <div class="stat-card">
+                    <div>
+                        <span class="emoji">📝</span>
+                        <span class="stat-label">Кількість слів</span>
+                    </div>
+                    <div class="stat-value">{{ stats.word_count }}</div>
+                </div>
+
+                <div class="stat-card">
+                    <div>
+                        <span class="emoji">⏱️</span>
+                        <span class="stat-label">Час читання</span>
+                    </div>
+                    <div class="stat-value">{{ stats.time_readability }} сек</div>
+                </div>
+
+                <div class="stat-card">
+                    <div>
+                        <span class="emoji">🏆</span>
+                        <span class="stat-label">Найдовше слово</span>
+                    </div>
+                    <div class="stat-value">{{ stats.longest_word }}</div>
+                </div>
+
+                <div class="stat-card">
+                    <div>
+                        <span class="emoji">🔹</span>
+                        <span class="stat-label">Найкоротше слово</span>
+                    </div>
+                    <div class="stat-value">{{ stats.shortest_word }}</div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</body>
+
+</html>
