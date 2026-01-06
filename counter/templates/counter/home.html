@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Аналізатор тексту Bob</title>
+    <title>Аналізатор тексту</title>
     <style>
         * {
             margin: 0;
@@ -26,7 +26,7 @@
             background: white;
             border-radius: 20px;
             box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
-            max-width: 800px;
+            max-width: 900px;
             width: 100%;
             overflow: hidden;
         }
@@ -106,11 +106,16 @@
             text-align: center;
         }
 
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+        }
+
         .stat-card {
             background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
-            padding: 25px;
+            padding: 20px;
             border-radius: 15px;
-            margin-bottom: 15px;
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -123,19 +128,20 @@
         }
 
         .stat-label {
-            font-size: 1.1em;
+            font-size: 1em;
             color: #555;
             font-weight: 600;
         }
 
         .stat-value {
-            font-size: 2em;
+            font-size: 1.8em;
             font-weight: bold;
             color: #667eea;
+            word-break: break-word;
         }
 
         .emoji {
-            font-size: 1.5em;
+            font-size: 1.3em;
             margin-right: 10px;
         }
 
@@ -148,6 +154,10 @@
                 padding: 20px;
             }
 
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
             .stat-card {
                 flex-direction: column;
                 text-align: center;
@@ -155,6 +165,7 @@
 
             .stat-value {
                 margin-top: 10px;
+                font-size: 1.5em;
             }
         }
     </style>
@@ -163,15 +174,14 @@
 <body>
     <div class="container">
         <div class="header">
-            <h1>📊 Аналізатор тексту</h1>
+            <h1>📊 Розумний Аналізатор Тексту</h1>
             <p>Вставте текст і миттєво отримайте детальну статистику</p>
         </div>
 
         <div class="content">
             <form method="POST">
                 {% csrf_token %}
-                <textarea name="text"
-                    placeholder="Введіть або вставте ваш текст тут... Спробуйте есе, пост для соцмереж або будь-який інший текст!">{{ text }}</textarea>
+                {{ form.text }}
                 <button type="submit">🔍 Аналізувати текст</button>
             </form>
 
@@ -179,44 +189,98 @@
             <div class="results">
                 <h2>✅ Результати аналізу</h2>
 
-                <div class="stat-card">
-                    <div>
-                        <span class="emoji">📏</span>
-                        <span class="stat-label">Довжина тексту</span>
+                <div class="stats-grid">
+                    <!-- Базова статистика -->
+                    <div class="stat-card">
+                        <div>
+                            <span class="emoji">📏</span>
+                            <span class="stat-label">Довжина тексту</span>
+                        </div>
+                        <div class="stat-value">{{ stats.total_words }}</div>
                     </div>
-                    <div class="stat-value">{{ stats.total_words }}</div>
-                </div>
 
-                <div class="stat-card">
-                    <div>
-                        <span class="emoji">📝</span>
-                        <span class="stat-label">Кількість слів</span>
+                    <div class="stat-card">
+                        <div>
+                            <span class="emoji">📝</span>
+                            <span class="stat-label">Кількість слів</span>
+                        </div>
+                        <div class="stat-value">{{ stats.word_count }}</div>
                     </div>
-                    <div class="stat-value">{{ stats.word_count }}</div>
-                </div>
 
-                <div class="stat-card">
-                    <div>
-                        <span class="emoji">⏱️</span>
-                        <span class="stat-label">Час читання</span>
+                    <div class="stat-card">
+                        <div>
+                            <span class="emoji">⏱️</span>
+                            <span class="stat-label">Час читання</span>
+                        </div>
+                        <div class="stat-value">{{ stats.time_readbilyty }} сек</div>
                     </div>
-                    <div class="stat-value">{{ stats.time_readability }} сек</div>
-                </div>
 
-                <div class="stat-card">
-                    <div>
-                        <span class="emoji">🏆</span>
-                        <span class="stat-label">Найдовше слово</span>
+                    <!-- Слова -->
+                    <div class="stat-card">
+                        <div>
+                            <span class="emoji">🏆</span>
+                            <span class="stat-label">Найдовше слово</span>
+                        </div>
+                        <div class="stat-value">{{ stats.longest_word }}</div>
                     </div>
-                    <div class="stat-value">{{ stats.longest_word }}</div>
-                </div>
 
-                <div class="stat-card">
-                    <div>
-                        <span class="emoji">🔹</span>
-                        <span class="stat-label">Найкоротше слово</span>
+                    <div class="stat-card">
+                        <div>
+                            <span class="emoji">🔹</span>
+                            <span class="stat-label">Найкоротше слово</span>
+                        </div>
+                        <div class="stat-value">{{ stats.shortest_word }}</div>
                     </div>
-                    <div class="stat-value">{{ stats.shortest_word }}</div>
+
+                    <!-- Розділові знаки -->
+                    <div class="stat-card">
+                        <div>
+                            <span class="emoji">❓</span>
+                            <span class="stat-label">Запитання</span>
+                        </div>
+                        <div class="stat-value">{{ stats.questions }}</div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div>
+                            <span class="emoji">❗</span>
+                            <span class="stat-label">Оклики</span>
+                        </div>
+                        <div class="stat-value">{{ stats.explamination_mark }}</div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div>
+                            <span class="emoji">⚫</span>
+                            <span class="stat-label">Крапки</span>
+                        </div>
+                        <div class="stat-value">{{ stats.punkt }}</div>
+                    </div>
+
+                    <!-- Літери та цифри -->
+                    <div class="stat-card">
+                        <div>
+                            <span class="emoji">🔠</span>
+                            <span class="stat-label">Великі літери</span>
+                        </div>
+                        <div class="stat-value">{{ stats.big_letter }}</div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div>
+                            <span class="emoji">🔡</span>
+                            <span class="stat-label">Малі літери</span>
+                        </div>
+                        <div class="stat-value">{{ stats.small_letter }}</div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div>
+                            <span class="emoji">🔢</span>
+                            <span class="stat-label">Цифри</span>
+                        </div>
+                        <div class="stat-value">{{ stats.numbers }}</div>
+                    </div>
                 </div>
             </div>
             {% endif %}
